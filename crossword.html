@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7373A7">
+<title>How Well Do You Know Us?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+:root{color-scheme:light;--page:#7373A7;--cream:#FAF7EF;--ink:#424263;--word:#C9C9E5;--active:#A5A5D1;--text:#F5EEDF;--bad:#f4cbce;--gridline:#575772}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--page);font-family:Georgia,"Times New Roman",serif}
+body{color:var(--text);padding:clamp(12px,3vw,36px) 14px 28px}
+main{max-width:1060px;margin:0 auto}
+header{text-align:center;margin-bottom:clamp(15px,2.2vw,28px)}
+h1{font-family:"Great Vibes","Snell Roundhand","Brush Script MT",Georgia,cursive;font-weight:400;font-size:clamp(37px,6vw,72px);line-height:1.12;margin:0}
+.instruction{font:14px/1.5 Georgia,serif;margin:9px 0 0;color:var(--text)}
+.layout{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(250px,.9fr);gap:clamp(22px,4vw,54px);align-items:start}
+.board-section{min-width:0}
+.current{min-height:62px;padding:9px 12px;color:var(--ink);background:var(--cream);border:1px solid #e9e4d9;margin-bottom:10px;border-radius:3px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.current-label{font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.09em;color:#55557b}
+.current-clue{font-size:16px;line-height:1.3}
+.board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));aspect-ratio:var(--cols)/var(--rows);width:100%;max-width:560px;margin:auto;touch-action:manipulation}
+.square{position:relative;min-width:0;min-height:0;background:var(--cream);border:.7px solid var(--gridline);isolation:isolate}
+.square.in-word{background:var(--word)}
+.square.active{background:var(--active);z-index:2;box-shadow:inset 0 0 0 2px #424263}
+.square.wrong{background:var(--bad)}
+.square.active.wrong{box-shadow:inset 0 0 0 2px #9b4d57}
+.square.blank{background:transparent;border:0;pointer-events:none}
+.square label{position:absolute;top:1px;left:2px;color:var(--ink);font:600 clamp(7px,1.05vw,10px)/1 system-ui,sans-serif;pointer-events:none;z-index:2}
+.square input{width:100%;height:100%;position:absolute;inset:0;background:transparent;border:0;border-radius:0;padding:13% 0 0;color:var(--ink);font:600 clamp(15px,2.6vw,30px)/1 Georgia,serif;text-align:center;text-transform:uppercase;outline:none;caret-color:transparent;appearance:none;-webkit-appearance:none}
+.square input::selection{background:transparent;color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:17px 0 0;justify-content:center}
+.control{font:600 14px Georgia,serif;background:var(--cream);color:var(--ink);border:1px solid #e6e0d8;border-radius:3px;padding:11px 19px;cursor:pointer}
+.control.secondary{color:var(--text);background:transparent;border-color:#e8e3ee}
+button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.status{font:14px/1.45 Georgia,serif;margin:12px 0 0;text-align:center;min-height:22px}
+.clues{display:grid;gap:21px}
+.clues section{min-width:0}
+.clues h2{margin:0 0 10px;font-size:21px;font-weight:normal;font-style:italic;line-height:1.15;padding-bottom:6px;border-bottom:1px solid #e8e1ef99}
+.clue-list{list-style:none;padding:0;margin:0;display:grid;gap:3px}
+.clue{background:transparent;color:var(--text);border:0;display:grid;grid-template-columns:23px minmax(0,1fr);text-align:left;align-items:baseline;gap:3px;width:100%;padding:6px 5px;font:15px/1.32 Georgia,serif;border-radius:3px;cursor:pointer}
+.clue:hover{background:#ffffff16}
+.clue.chosen{background:var(--cream);color:var(--ink)}
+.clue.checked{font-weight:bold}
+.clue-number{font-weight:bold;font-size:14px}
+.length{opacity:.82;white-space:nowrap;font-size:12px}
+.success{margin:14px auto 0;padding:12px 16px;color:var(--ink);background:var(--cream);border:1px solid #e7dfef;font-size:17px;text-align:center;border-radius:3px}
+.success[hidden]{display:none}
+@media(max-width:740px){
+ body{padding:14px 12px 24px}
+ .layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ .board-section{max-width:560px;width:100%;margin:auto}
+ .clues{grid-template-columns:1fr 1fr;gap:14px}
+ .clue{font-size:13px;grid-template-columns:18px minmax(0,1fr);gap:2px;padding:5px 3px}
+ .clue-number{font-size:12px}
+ .clues h2{font-size:20px}
+ .current-clue{font-size:14px}
+ .square input{font-size:clamp(16px,4.5vw,26px)}
+ .square label{font-size:8px;left:1px}
+}
+@media(max-width:350px){body{padding:12px 7px 22px}.clues{grid-template-columns:1fr}.square label{font-size:7px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1>How Well Do You Know Us?</h1>
+ <p class="instruction">Select a clue or a square to begin. Leave out spaces in longer answers.</p>
+</header>
+<div class="layout">
+ <section class="board-section" aria-label="Crossword puzzle">
+   <div class="current" aria-live="polite">
+     <span class="current-label" id="currentLabel"></span>
+     <span class="current-clue" id="currentClue"></span>
+   </div>
+   <div class="board" id="board" aria-label="Crossword grid"></div>
+   <div class="controls">
+     <button class="control" type="button" id="check">Check answers</button>
+     <button class="control secondary" type="button" id="reset">Reset puzzle</button>
+   </div>
+   <p class="status" id="status" role="status" aria-live="polite"></p>
+   <div class="success" id="success" role="status" hidden>You found them all! ♡</div>
+ </section>
+ <aside class="clues" aria-label="Crossword clues">
+   <section><h2>Across</h2><ul class="clue-list" id="across"></ul></section>
+   <section><h2>Down</h2><ul class="clue-list" id="down"></ul></section>
+ </aside>
+</div>
+</main>
+<script>
+'use strict';
+const puzzle={"rows":13,"cols":13,"entries":[{"number":1,"row":0,"col":0,"direction":"across","answer":"NEWYORKCITY","clue":"Robbers - The 1975","lengths":"3, 4, 4"},{"number":2,"row":0,"col":4,"direction":"down","answer":"OCTOBER","clue":"The month it all (technically) started","lengths":"7"},{"number":3,"row":2,"col":12,"direction":"down","answer":"GUSTAVKLIMT","clue":"So kiss me!! (painting)","lengths":"6, 5"},{"number":4,"row":3,"col":7,"direction":"across","answer":"SPAM","clue":"Our First born","lengths":"4"},{"number":5,"row":3,"col":8,"direction":"down","answer":"PUPUSA","clue":"With cheese and spinach","lengths":"6"},{"number":6,"row":3,"col":10,"direction":"down","answer":"MAINE","clue":"I WANT TO GOOOOO TO","lengths":"5"},{"number":7,"row":4,"col":2,"direction":"down","answer":"HALLOWEEN","clue":"Flo, Cowboys, & Confessions","lengths":"9"},{"number":8,"row":5,"col":0,"direction":"across","answer":"GRAVELLYPOINT","clue":"Two friends & two ducks!","lengths":"8, 5"},{"number":9,"row":8,"col":0,"direction":"across","answer":"IHOP","clue":"Our Hozier Post-game","lengths":"4"},{"number":10,"row":10,"col":1,"direction":"across","answer":"LEITHROSS","clue":"Our 'first date'","lengths":"5, 4"},{"number":11,"row":12,"col":0,"direction":"across","answer":"MONTEREY","clue":"Plymouth Rock","lengths":"8"}]};
+const $=id=>document.getElementById(id), board=$('board'), status=$('status');
+const cells=new Map(), clueButtons=new Map();
+const key=(r,c)=>r+','+c;
+let activeCell=null,activeEntry=null,checked=false,completed=false,pointerWasActive=false;
+puzzle.entries.forEach((e,i)=>{
+ e.id=i;
+ e.keys=Array.from(e.answer,(_,n)=>key(e.row+(e.direction==='down'?n:0),e.col+(e.direction==='across'?n:0)));
+ e.keys.forEach((k,n)=>{
+  if(!cells.has(k))cells.set(k,{letter:e.answer[n],entries:[],number:null});
+  const cell=cells.get(k);cell.entries.push(e);
+  if(n===0)cell.number=e.number;
+ });
+});
+board.style.setProperty('--cols',puzzle.cols);board.style.setProperty('--rows',puzzle.rows);
+for(let r=0;r<puzzle.rows;r++)for(let c=0;c<puzzle.cols;c++){
+ const k=key(r,c),div=document.createElement('div'),cell=cells.get(k);
+ div.className='square'+(cell?'':' blank');board.append(div);
+ if(!cell){div.setAttribute('aria-hidden','true');continue}
+ cell.element=div;
+ const input=document.createElement('input');
+ input.type='text';input.maxLength=1;input.autocomplete='off';input.autocorrect='off';input.spellcheck=false;input.autocapitalize='characters';input.inputMode='text';
+ input.id='sq-'+r+'-'+c;
+ input.setAttribute('aria-label','Row '+(r+1)+', column '+(c+1)+(cell.number?', clue '+cell.number:''));
+ input.dataset.key=k;cell.input=input;div.append(input);
+ if(cell.number){const label=document.createElement('label');label.htmlFor=input.id;label.textContent=cell.number;div.append(label)}
+ input.addEventListener('focus',()=>{
+  if(activeCell!==k||!activeEntry||!cell.entries.includes(activeEntry))choose(cell.entries.find(e=>e.direction===activeEntry?.direction)||cell.entries[0],k,false);
+  input.select();
+ });
+ input.addEventListener('pointerdown',()=>{pointerWasActive=activeCell===k&&document.activeElement===input});
+ input.addEventListener('click',()=>{
+  if(pointerWasActive&&cell.entries.length>1){const next=cell.entries.find(e=>e!==activeEntry);if(next)choose(next,k,false)}
+  input.select();pointerWasActive=false;
+ });
+ input.addEventListener('keydown',evt=>keydown(evt,k));
+ input.addEventListener('input',evt=>{
+  const letter=input.value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(!letter){input.value='';changed();return;}
+  enterLetters(k,letter);
+ });
+ input.addEventListener('paste',evt=>{
+  evt.preventDefault();enterLetters(k,(evt.clipboardData.getData('text')||'').toUpperCase().replace(/[^A-Z]/g,''));
+ });
+}
+for(const entry of puzzle.entries){
+ const li=document.createElement('li'),b=document.createElement('button'),number=document.createElement('span'),copy=document.createElement('span'),len=document.createElement('span');
+ b.type='button';b.className='clue';number.className='clue-number';number.textContent=entry.number+'.';
+ copy.textContent=entry.clue+' ';len.className='length';len.textContent='('+entry.lengths+')';copy.append(len);
+ b.append(number,copy);li.append(b);$(entry.direction).append(li);clueButtons.set(entry.id,b);
+ b.addEventListener('click',()=>{const first=entry.keys.find(k=>!cells.get(k).input.value)||entry.keys[0];choose(entry,first,true)});
+}
+function choose(entry,k,focus=true){
+ if(!entry.keys.includes(k))k=entry.keys[0];
+ activeEntry=entry;activeCell=k;
+ for(const [id,cell] of cells){
+  cell.element.classList.toggle('in-word',entry.keys.includes(id));
+  cell.element.classList.toggle('active',id===k);
+ }
+ for(const [id,b] of clueButtons){b.classList.toggle('chosen',id===entry.id);b.setAttribute('aria-pressed',String(id===entry.id))}
+ $('currentLabel').textContent=entry.number+' '+entry.direction;
+ $('currentClue').textContent=entry.clue+' ('+entry.lengths+')';
+ if(focus){const input=cells.get(k).input;input.focus({preventScroll:true});input.select();}
+}
+function entryFor(k){
+ const cell=cells.get(k);return cell.entries.includes(activeEntry)?activeEntry:cell.entries[0];
+}
+function enterLetters(k,letters){
+ if(!letters)return;
+ const e=entryFor(k),start=e.keys.indexOf(k);let last=start;
+ for(let n=0;n<letters.length&&start+n<e.keys.length;n++){cells.get(e.keys[start+n]).input.value=letters[n];last=start+n;}
+ changed();
+ if(last+1<e.keys.length)choose(e,e.keys[last+1],true);else choose(e,e.keys[last],true);
+}
+function keydown(evt,k){
+ const cell=cells.get(k),e=entryFor(k),index=e.keys.indexOf(k);
+ if(evt.key==='Backspace'){
+  evt.preventDefault();
+  if(cell.input.value){cell.input.value='';changed();}
+  else if(index>0){const prev=e.keys[index-1];cells.get(prev).input.value='';changed();choose(e,prev,true)}
+  return;
+ }
+ if(evt.key==='Delete'){evt.preventDefault();cell.input.value='';changed();return}
+ if(evt.key===' '){evt.preventDefault();if(cell.entries.length>1)choose(cell.entries.find(x=>x!==e),k,true);return}
+ if(evt.key==='Enter'){evt.preventDefault();const next=puzzle.entries[(e.id+1)%puzzle.entries.length];choose(next,next.keys.find(k=>!cells.get(k).input.value)||next.keys[0],true);return}
+ const arrows={ArrowLeft:[0,-1,'across'],ArrowRight:[0,1,'across'],ArrowUp:[-1,0,'down'],ArrowDown:[1,0,'down']};
+ if(arrows[evt.key]){
+  evt.preventDefault();const [dr,dc,dir]=arrows[evt.key],[r,c]=k.split(',').map(Number),next=key(r+dr,c+dc);
+  if(cells.has(next)){const candidate=cells.get(next).entries.find(x=>x.direction===dir)||cells.get(next).entries[0];choose(candidate,next,true)}
+  else {const candidate=cell.entries.find(x=>x.direction===dir);if(candidate)choose(candidate,k,true)}
+  return;
+ }
+ if(evt.key.length===1&&/^[a-zA-Z]$/.test(evt.key)&&!evt.ctrlKey&&!evt.metaKey&&!evt.altKey){evt.preventDefault();enterLetters(k,evt.key.toUpperCase())}
+}
+function solved(){
+ for(const cell of cells.values())if(cell.input.value!==cell.letter)return false;
+ return true;
+}
+function changed(){
+ if(checked){checked=false;for(const cell of cells.values())cell.element.classList.remove('wrong');status.textContent='';for(const b of clueButtons.values())b.classList.remove('checked')}
+ const isDone=solved();
+ if(isDone&&!completed){completed=true;$('success').hidden=false;status.textContent='All 11 answers are correct!'}
+ if(!isDone&&completed){completed=false;$('success').hidden=true;status.textContent=''}
+}
+$('check').addEventListener('click',()=>{
+ checked=true;let wrong=0,empty=0;
+ for(const cell of cells.values()){
+  const bad=!!cell.input.value&&cell.input.value!==cell.letter;cell.element.classList.toggle('wrong',bad);
+  if(bad)wrong++;else if(!cell.input.value)empty++;
+ }
+ for(const e of puzzle.entries)clueButtons.get(e.id).classList.toggle('checked',e.keys.every(k=>cells.get(k).input.value===cells.get(k).letter));
+ if(!wrong&&!empty){completed=true;$('success').hidden=false;status.textContent='All 11 answers are correct!'}
+ else if(wrong)status.textContent=wrong+(wrong===1?' square needs':' squares need')+' another look.'+(empty?' '+empty+' still empty.':'');
+ else status.textContent=empty===cells.size?'Start by filling in a few answers.':'Everything you’ve entered is correct! '+empty+' empty square'+(empty===1?'':'s')+' remaining.';
+});
+$('reset').addEventListener('click',()=>{
+ if(Array.from(cells.values()).some(c=>c.input.value)&&!confirm('Clear all your answers and start again?'))return;
+ for(const cell of cells.values()){cell.input.value='';cell.element.classList.remove('wrong')}
+ for(const b of clueButtons.values())b.classList.remove('checked');
+ completed=false;checked=false;$('success').hidden=true;status.textContent='';
+ const first=puzzle.entries[0];choose(first,first.keys[0],false);
+});
+choose(puzzle.entries[0],puzzle.entries[0].keys[0],false);
+</script>
+</body>
+</html>
